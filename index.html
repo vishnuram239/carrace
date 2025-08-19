@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adventure Car Quest</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    html,body {margin:0;padding:0;background:#0d0f17;color:#eee;font-family:system-ui,Segoe UI,Helvetica,Arial,sans-serif;overscroll-behavior:none;}
+    body {overflow:hidden;}
+    #gameRoot {position:relative;width:100vw;height:100vh;margin:0;}
+    canvas {background:#14202b;display:block;width:100%;height:auto;image-rendering:pixelated;}
+    #hud {position:absolute;left:0;top:0;padding:6px 10px;font-size:14px;background:rgba(0,0,0,.35);backdrop-filter:blur(4px);border-bottom-right-radius:8px;}
+    #hud span {margin-right:12px;}
+    #msg {position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;font-size:28px;font-weight:600;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none;}
+    #controls {position:absolute;right:8px;bottom:8px;max-width:320px;padding:8px 12px;background:rgba(20,28,36,.75);border:1px solid #22313f;border-radius:6px;font-size:12px;line-height:1.35;}
+    a {color:#5ec4ff;}
+    button {background:#224155;color:#fff;border:1px solid #2f6078;padding:6px 14px;border-radius:4px;cursor:pointer;font-weight:600;}
+    button:hover {background:#2d556d;}
+    #fsBtn {margin-left:6px;}
+  </style>
+</head>
+<body>
+  <div id="gameRoot">
+    <!-- Removed fixed width/height attributes so JS can size dynamically -->
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <span id="time">Time: 0.0s</span>
+      <span id="speed">Speed: 0 km/h</span>
+      <span id="lap">Lap 1/3</span>
+      <span id="best">Best: --</span>
+      <span id="items">Artifacts: 0/0</span>
+    </div>
+    <div id="msg"></div>
+  </div>
+  <div id="controls">
+    <strong>Adventure Car Quest</strong><br>
+    WASD / Arrows drive • R restart • N next level • F fullscreen
+    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+      <button id="restartBtn">Restart</button>
+      <button id="nextBtn" disabled>Next</button>
+      <button id="fsBtn">Fullscreen</button>
+    </div>
+  </div>
+  <script>
+    // Basic runtime error overlay & log
+    (function(){
+      const msgBox = ()=> document.getElementById('msg');
+      window.addEventListener('error', function(ev){
+        if(!msgBox()) return;
+        msgBox().textContent = 'Error: '+ (ev.message||'Script error');
+      });
+      window.addEventListener('unhandledrejection', function(ev){
+        if(!msgBox()) return;
+        msgBox().textContent = 'Unhandled Promise Rejection';
+        console.error(ev.reason);
+      });
+      window.__CAR_GAME_DIAG = { started:false };
+      console.log('[AdventureCar] Boot stub loaded');
+    })();
+  </script>
+  <script src="src/game.js" onerror="document.getElementById('msg').textContent='Failed to load src/game.js'; console.error('Failed to load game.js');"></script>
+  <script>
+    // Post-load check (in case game.js fails silently)
+    setTimeout(()=>{
+      if(!window.__CAR_GAME_DIAG.started){
+        const m=document.getElementById('msg');
+        if(m && !m.textContent) m.textContent='Game script did not start. Open DevTools (F12) -> Console for errors.';
+      }
+    }, 1500);
+  </script>
+</body>
+</html>
